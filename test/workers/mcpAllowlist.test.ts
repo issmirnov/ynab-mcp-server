@@ -150,6 +150,54 @@ function mcpInitialize(accessToken: string) {
   });
 }
 
+function mcpInitializedNotification(accessToken: string, sessionId: string) {
+  return new Request("https://example.com/mcp", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+      Accept: "application/json, text/event-stream",
+      "Mcp-Session-Id": sessionId,
+      "Mcp-Protocol-Version": "2025-06-18",
+    },
+    body: JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }),
+  });
+}
+
+type JsonRpcMessage = { id?: number; result?: Record<string, unknown>; error?: unknown };
+
+// Reads a JSON or SSE response until the JSON-RPC message with the given id arrives.
+async function readJsonRpc(response: Response, id: number): Promise<JsonRpcMessage> {
+  if ((response.headers.get("content-type") || "").includes("application/json")) {
+    return (await response.json()) as JsonRpcMessage;
+  }
+
+  const reader = response.body!.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (value) {
+      buffer += decoder.decode(value, { stream: true });
+    }
+    const lines = buffer.split("\n");
+    buffer = lines.pop() ?? "";
+    for (const line of lines) {
+      if (!line.startsWith("data:")) {
+        continue;
+      }
+      const message = JSON.parse(line.slice(5).trim()) as JsonRpcMessage;
+      if (message.id === id) {
+        await reader.cancel();
+        return message;
+      }
+    }
+    if (done) {
+      throw new Error(`No JSON-RPC message with id ${id}`);
+    }
+  }
+}
+
 describe("/mcp allowlist with a real OAuth session", () => {
   it("cuts off an existing session whose user is not on the list", async () => {
     const accessToken = await issueAccessToken(DENIED_ID);
@@ -181,11 +229,20 @@ describe("/mcp allowlist with a real OAuth session", () => {
     expect(init.status).toBe(200);
     const sessionId = init.headers.get("mcp-session-id");
     expect(sessionId).toBeTruthy();
-    await init.body?.cancel();
+    const initResult = await readJsonRpc(init, 1);
+    expect(initResult.error).toBeUndefined();
+    expect((initResult.result?.serverInfo as { name?: string } | undefined)?.name).toBe("ynab-mcp-server");
+
+    const initialized = await fetchWorker(mcpInitializedNotification(accessToken, sessionId!), ALLOWED_ID);
+    expect(initialized.status).toBe(202);
+    await initialized.body?.cancel();
 
     const whileAllowed = await fetchWorker(mcpToolsList(accessToken, sessionId!), ALLOWED_ID);
     expect(whileAllowed.status).toBe(200);
-    await whileAllowed.body?.cancel();
+    const toolsResult = await readJsonRpc(whileAllowed, 2);
+    expect(toolsResult.error).toBeUndefined();
+    const toolNames = ((toolsResult.result?.tools as { name: string }[] | undefined) ?? []).map((tool) => tool.name);
+    expect(toolNames).toContain("ynab_list_budgets");
 
     // Same token, same session, but the user is no longer on the list.
     const afterRemoval = await fetchWorker(mcpToolsList(accessToken, sessionId!), DENIED_ID);
@@ -211,7 +268,9 @@ describe("/mcp allowlist with a real OAuth session", () => {
     const response = await fetchWorker(mcpInitialize(accessToken), ALLOWED_ID);
 
     expect(response.status).toBe(200);
-    await response.body?.cancel();
+    const result = await readJsonRpc(response, 1);
+    expect(result.error).toBeUndefined();
+    expect((result.result?.serverInfo as { name?: string } | undefined)?.name).toBe("ynab-mcp-server");
   });
 
   it("still returns 401 for a request without a token", async () => {
