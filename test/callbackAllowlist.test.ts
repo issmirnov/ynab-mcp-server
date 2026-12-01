@@ -139,6 +139,26 @@ describe("/callback allowlist", () => {
     expect(line.includes(REFRESH_TOKEN)).toBe(false);
   });
 
+  it("escapes the user ID on the denied page and keeps the log to one JSON line", async () => {
+    const hostileId = `x"><script>alert(1)</script>&'\nnext`;
+    const { env, oauthProvider, request } = await setup({ userId: hostileId, allowlist: ALLOWED_ID });
+
+    const response = await app.fetch(request, env);
+    const html = await response.text();
+
+    expect(response.status).toBe(403);
+    expect(html.includes("<script>alert(1)</script>")).toBe(false);
+    expect(html.includes("x&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&amp;&#39;")).toBe(true);
+    expect(html.includes(ACCESS_TOKEN)).toBe(false);
+    expect(html.includes(REFRESH_TOKEN)).toBe(false);
+    expect(oauthProvider.completeAuthorization).not.toHaveBeenCalled();
+
+    expect(warn).toHaveBeenCalledTimes(1);
+    const line = String(warn.mock.calls[0][0]);
+    expect(line.includes("\n")).toBe(false);
+    expect(JSON.parse(line).ynabUserId).toBe(hostileId);
+  });
+
   it("denies everyone, including would-be allowed users, when the list is empty", async () => {
     const { storage, env, oauthProvider, request } = await setup({ userId: ALLOWED_ID, allowlist: "" });
 

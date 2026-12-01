@@ -87,8 +87,46 @@ async function issueAccessToken(ynabUserId: string) {
     undefined
   );
   expect(tokenResponse.status).toBe(200);
-  const { access_token } = (await tokenResponse.json()) as { access_token: string };
+  const { access_token, refresh_token } = (await tokenResponse.json()) as {
+    access_token: string;
+    refresh_token: string;
+  };
+  lastIssued = { clientId: client.clientId, refreshToken: refresh_token };
   return access_token;
+}
+
+let lastIssued: { clientId: string; refreshToken: string } | undefined;
+
+async function refreshAccessToken(clientId: string, refreshToken: string) {
+  const response = await fetchWorker(
+    new Request("https://example.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "refresh_token",
+        refresh_token: refreshToken,
+        client_id: clientId,
+      }).toString(),
+    }),
+    undefined
+  );
+  expect(response.status).toBe(200);
+  const { access_token } = (await response.json()) as { access_token: string };
+  return access_token;
+}
+
+function mcpToolsList(accessToken: string, sessionId: string) {
+  return new Request("https://example.com/mcp", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+      Accept: "application/json, text/event-stream",
+      "Mcp-Session-Id": sessionId,
+      "Mcp-Protocol-Version": "2025-06-18",
+    },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }),
+  });
 }
 
 function mcpInitialize(accessToken: string) {
@@ -134,6 +172,37 @@ describe("/mcp allowlist with a real OAuth session", () => {
     expect(missing.status).toBe(403);
     await empty.body?.cancel();
     await missing.body?.cancel();
+  });
+
+  it("cuts off a live MCP session once its user is removed from the list", async () => {
+    const accessToken = await issueAccessToken(ALLOWED_ID);
+
+    const init = await fetchWorker(mcpInitialize(accessToken), ALLOWED_ID);
+    expect(init.status).toBe(200);
+    const sessionId = init.headers.get("mcp-session-id");
+    expect(sessionId).toBeTruthy();
+    await init.body?.cancel();
+
+    const whileAllowed = await fetchWorker(mcpToolsList(accessToken, sessionId!), ALLOWED_ID);
+    expect(whileAllowed.status).toBe(200);
+    await whileAllowed.body?.cancel();
+
+    // Same token, same session, but the user is no longer on the list.
+    const afterRemoval = await fetchWorker(mcpToolsList(accessToken, sessionId!), DENIED_ID);
+    expect(afterRemoval.status).toBe(403);
+    const body = (await afterRemoval.json()) as { error: string };
+    expect(body.error).toBe("access_denied");
+  });
+
+  it("denies a refreshed access token for a user who is not on the list", async () => {
+    await issueAccessToken(DENIED_ID);
+    const { clientId, refreshToken } = lastIssued!;
+
+    const refreshed = await refreshAccessToken(clientId, refreshToken);
+    const response = await fetchWorker(mcpInitialize(refreshed), ALLOWED_ID);
+
+    expect(response.status).toBe(403);
+    await response.body?.cancel();
   });
 
   it("lets an allowed user's session reach the MCP server", async () => {
