@@ -79,6 +79,10 @@ Required secrets:
 - `YNAB_OAUTH_CLIENT_ID`
 - `YNAB_OAUTH_CLIENT_SECRET`
 
+Access list:
+
+- `ALLOWED_YNAB_USER_IDS`: comma-separated YNAB user IDs that may connect. A missing or empty value denies everyone, including the operator. Keep the IDs out of the repository.
+
 Optional:
 
 - `YNAB_OAUTH_SCOPE=read-only` for a read-only deployment
@@ -88,8 +92,26 @@ Optional:
 ```bash
 wrangler secret put YNAB_OAUTH_CLIENT_ID
 wrangler secret put YNAB_OAUTH_CLIENT_SECRET
+wrangler secret put ALLOWED_YNAB_USER_IDS
 wrangler secret put YNAB_OAUTH_SCOPE
 ```
+
+### Access list
+
+The server checks `ALLOWED_YNAB_USER_IDS` in two places:
+
+- in `/callback`, after reading the user's ID from YNAB's `/v1/user` endpoint and before storing any token or creating a grant
+- on every `/mcp` request, so sessions created before a user was removed stop working at once
+
+A denied user gets HTTP 403. The `/callback` page shows the user's YNAB user ID as a reference they can send to the operator, and the `/mcp` response includes it in `error_description`. Each denial writes one log line, `{"event":"ynab_access_denied","stage":"callback"|"mcp","ynabUserId":"..."}`, with no tokens, email addresses or plan data. Workers Logs keeps only the sampled share of invocations (`head_sampling_rate`), so use `wrangler tail` to catch every denial.
+
+To add someone, ask them to sign in once, take the reference from their access-denied page, and update the secret:
+
+```bash
+wrangler secret put ALLOWED_YNAB_USER_IDS
+```
+
+The `/delete` flow stays open to everyone, so a user who is not on the list can still remove their stored data.
 
 4. Deploy:
 
@@ -120,6 +142,7 @@ wrangler kv namespace create OAUTH_KV --env staging
 ```bash
 wrangler secret put YNAB_OAUTH_CLIENT_ID --env staging
 wrangler secret put YNAB_OAUTH_CLIENT_SECRET --env staging
+wrangler secret put ALLOWED_YNAB_USER_IDS --env staging
 wrangler secret put YNAB_OAUTH_SCOPE --env staging
 ```
 

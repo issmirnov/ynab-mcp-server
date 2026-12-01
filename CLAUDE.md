@@ -84,6 +84,7 @@ All tools follow the `ynab_*` naming convention for compatibility with multiple 
 ### Environment Variables
 - `YNAB_API_TOKEN` (required) - Personal Access Token from YNAB API. Server validates this at startup.
 - `YNAB_BUDGET_ID` (optional) - Default budget ID to use. Can be provided per-request via `budgetId` parameter.
+- `ALLOWED_YNAB_USER_IDS` (Worker secret) - Comma-separated YNAB user IDs allowed to connect to the hosted Worker. Checked in `/callback` before any grant is created and on every `/mcp` request (`src/auth/allowlist.ts`). Missing or empty denies everyone. Never commit real IDs; tests use placeholder UUIDs.
 
 ## Development Guidelines
 

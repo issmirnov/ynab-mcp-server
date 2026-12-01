@@ -1,10 +1,10 @@
 # ynab-mcp-server
 
-[![Add to Claude](https://img.shields.io/badge/Add_to_Claude-D97757?style=for-the-badge&logo=claude&logoColor=white)](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=YNAB&connectorUrl=https%3A%2F%2Fmcpforynab.smirnovlabs.com%2Fmcp)
+> **This server is private.** The hosted service at `mcpforynab.smirnovlabs.com` accepts only a few approved YNAB accounts. Other accounts get an access-denied error after signing in. To connect your own YNAB plan to Claude or ChatGPT, use [YNAB's official MCP server](https://support.ynab.com/en_us/mcp-S1wvNaXAMe) at `https://api.ynab.com/mcp`.
 
-Connect YNAB to ChatGPT or Claude with a hosted MCP server.
+A hosted MCP server that lets approved accounts connect YNAB to ChatGPT or Claude. The setup steps below are for those accounts.
 
-Use this if you want your AI assistant to read and manage your YNAB plans, categories, transactions, and goals — and review balances and net worth — after you sign in with your own YNAB account.
+Once connected, your AI assistant can read and manage your YNAB plans, categories, transactions, and goals, and review balances and net worth, after you sign in with your own YNAB account.
 
 ## What You Need
 
@@ -20,7 +20,7 @@ Use this if you want your AI assistant to read and manage your YNAB plans, categ
 4. Sign in with YNAB when prompted.
 5. Return to your chat and start asking YNAB questions.
 
-On Claude, the **Add to Claude** button at the top covers steps 1 and 2. See [Set Up in Claude](#set-up-in-claude).
+If your YNAB account is not approved, step 4 ends on an access-denied page that shows a reference. Send that reference to Ivan if you were invited.
 
 ## Set Up in ChatGPT
 
@@ -64,35 +64,31 @@ As of October 25, 2026, Claude keeps custom connectors under `Customize > Connec
 ### Before you start
 
 - Free, Pro, Max, Team, and Enterprise plans support custom connectors. The Free plan allows one.
-- The hosted MCP URL is `https://mcpforynab.smirnovlabs.com/mcp`. The **Add to Claude** button fills it in for you.
+- The hosted MCP URL is `https://mcpforynab.smirnovlabs.com/mcp`.
 - On Claude Team or Enterprise, an organization Owner adds the connector first.
 
 ### Step-by-step for Claude Free, Pro, or Max
 
-1. Click **Add to Claude** at the top of this page.
-2. If prompted, sign in to Claude.
-3. Claude opens the `Add custom connector` dialog with the fields filled in, plus a notice that the values came from an external link. Check that the name is `YNAB` and the URL is `https://mcpforynab.smirnovlabs.com/mcp`.
-4. If the dialog shows **Authentication** and **OAuth client** settings, choose `Sign in now` and `Register automatically`. This server does not support `Use Claude's published identity`.
-5. Click `Add`.
-6. Click `Connect`.
-7. When redirected, sign in with YNAB and approve access.
-8. Start a new chat.
-9. Click `+`, select `Connectors`, and turn on `YNAB`.
-10. Send a test prompt.
-
-To add the connector by hand, go to `Customize > Connectors` and click `Add custom connector`. Enter the name `YNAB` and the hosted MCP URL, then continue from step 4.
+1. Go to `Customize > Connectors` and click `Add custom connector`.
+2. Enter the name `YNAB` and the URL `https://mcpforynab.smirnovlabs.com/mcp`.
+3. If the dialog shows **Authentication** and **OAuth client** settings, choose `Sign in now` and `Register automatically`. This server does not support `Use Claude's published identity`.
+4. Click `Add`.
+5. Click `Connect`.
+6. When redirected, sign in with YNAB and approve access.
+7. Start a new chat.
+8. Click `+`, select `Connectors`, and turn on `YNAB`.
+9. Send a test prompt.
 
 ### Step-by-step for Claude Team or Enterprise
 
-An organization Owner adds the connector once. Then each member connects their own YNAB account.
+An organization Owner adds the connector once. Then each approved member connects their own YNAB account.
 
 For the Owner:
 
-1. Open the [organization install link](https://claude.ai/admin-settings/connectors?modal=add-custom-connector&connectorName=YNAB&connectorUrl=https%3A%2F%2Fmcpforynab.smirnovlabs.com%2Fmcp). Claude opens the organization's `Add custom connector` dialog with the name and URL filled in.
-2. If the dialog shows **Authentication** and **OAuth client** settings, choose `Sign in now` and `Register automatically`.
-3. Click `Add`.
-
-To add it by hand, go to `Organization settings > Connectors` and select `Add`, then `Custom`. Enter the name `YNAB` and the hosted MCP URL, then continue from step 2.
+1. Go to `Organization settings > Connectors` and select `Add`, then `Custom`.
+2. Enter the name `YNAB` and the hosted MCP URL.
+3. If the dialog shows **Authentication** and **OAuth client** settings, choose `Sign in now` and `Register automatically`.
+4. Click `Add`.
 
 For each member:
 
@@ -116,8 +112,9 @@ For each member:
 1. ChatGPT or Claude connects to the hosted MCP URL.
 2. The MCP server sends you to YNAB sign-in.
 3. You approve access to your YNAB account.
-4. The service stores the OAuth tokens needed to make future YNAB requests on your behalf.
-5. Your assistant can then use YNAB tools and resources in chat.
+4. The service reads your YNAB user ID and checks it against its access list. If your account is not on the list, it stops here, stores nothing and shows an access-denied page.
+5. The service stores the OAuth tokens needed to make future YNAB requests on your behalf.
+6. Your assistant can then use YNAB tools and resources in chat. Every request is checked against the access list again.
 
 ## Available Tools
 
@@ -203,6 +200,12 @@ How these tools line up with the official [YNAB API](https://api.ynab.com) (acce
 Beyond the raw API, this server adds **composite tools** that have no single API endpoint: the budgeting workflows (move funds, auto-distribute, handle overspending, budget from history, reconcile) and the analytics tools (spending patterns, goal progress, cash flow, category performance, net worth).
 
 ## Troubleshooting
+
+### I see "Access denied" after signing in, or tools return 403
+
+- This server only accepts approved YNAB accounts.
+- If you were invited, send the reference shown on the access-denied page to Ivan.
+- Otherwise, use [YNAB's official MCP server](https://support.ynab.com/en_us/mcp-S1wvNaXAMe).
 
 ### The connector does not appear in ChatGPT
 

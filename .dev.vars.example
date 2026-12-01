@@ -1,4 +1,6 @@
 YNAB_OAUTH_CLIENT_ID=replace-me
 YNAB_OAUTH_CLIENT_SECRET=replace-me
+# Comma-separated YNAB user IDs allowed to connect. Empty denies everyone.
+ALLOWED_YNAB_USER_IDS=
 # Optional. Set to read-only for read-only deployments.
 YNAB_OAUTH_SCOPE=

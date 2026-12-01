@@ -12,30 +12,26 @@ async function fetchWorker(input: string | Request, init?: RequestInit) {
 }
 
 describe("worker public routes", () => {
-  it("renders the homepage with privacy and deletion links", async () => {
+  it("renders the homepage as private with privacy and deletion links", async () => {
     const response = await fetchWorker("https://example.com/");
     const html = await response.text();
 
     expect(response.status).toBe(200);
-    expect(html).toContain("Hosted MCP connector for YNAB plans");
-    expect(html).toContain("Install Instructions");
-    expect(html).toContain("github.com/issmirnov/ynab-mcp-server#readme");
+    expect(html).toContain("This MCP server is private");
     expect(html).toContain('href="/privacy"');
     expect(html).toContain('href="/delete"');
     expect(html).toContain("not officially supported by YNAB");
   });
 
-  it("links Add to Claude to a prefilled connector dialog for this host", async () => {
+  it("points visitors to YNAB's official MCP server instead of installing this one", async () => {
     const response = await fetchWorker("https://example.com/");
     const html = await response.text();
 
-    const href = html.match(/href="(https:\/\/claude\.ai\/customize\/connectors\?[^"]+)"/)?.[1];
-    expect(href).toBeDefined();
-    const params = new URL(href!.replaceAll("&amp;", "&")).searchParams;
-    expect(params.get("modal")).toBe("add-custom-connector");
-    expect(params.get("connectorName")).toBe("YNAB");
-    expect(params.get("connectorUrl")).toBe("https://example.com/mcp");
-    expect(html).toContain("Add to Claude");
+    expect(html).toContain("https://api.ynab.com/mcp");
+    expect(html).toContain('href="https://support.ynab.com/en_us/mcp-S1wvNaXAMe"');
+    expect(html).not.toContain("Add to Claude");
+    expect(html).not.toContain("claude.ai/customize/connectors");
+    expect(html).not.toContain("Install Instructions");
   });
 
   it("renders the privacy page with contact and disconnection guidance", async () => {
@@ -46,6 +42,7 @@ describe("worker public routes", () => {
     expect(html).toContain("Privacy Policy");
     expect(html).toContain("ivan@smirnovlabs.com");
     expect(html).toContain("removing the connection in your AI client");
+    expect(html).toContain("Access Control");
   });
 
   it("renders the delete page and sets a CSRF cookie", async () => {
