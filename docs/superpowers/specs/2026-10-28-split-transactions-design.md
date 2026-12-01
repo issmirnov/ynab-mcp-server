@@ -1,5 +1,7 @@
 # Split Transactions Design
 
+> **Note (2026-12-01):** The staging environment was removed. Steps below that use `--env staging`, `npm run deploy:staging` or the staging Worker no longer work. Verify changes with `npm run type-check`, `npm test` and `npx wrangler deploy --dry-run` instead, and do not deploy test changes to production.
+
 Tracking issue: https://github.com/issmirnov/ynab-mcp-server/issues/26
 
 ## Problem
