@@ -23,6 +23,17 @@ const CSRF_COOKIE = "__Host-YNAB_MCP_CSRF";
 const APP_NAME = "MCP for YNAB";
 const PRIVACY_LAST_UPDATED = "2026-12-01";
 const PRIVATE_NOTICE = "This MCP server is private. Only a few approved YNAB accounts can connect.";
+const CLOSURE_REASON = [
+  "YNAB has released an official MCP server.",
+  "YNAB has asked third-party MCP servers like this one to stop serving people who sign in through YNAB, so this server is now private.",
+];
+const OFFICIAL_MCP_CLIENTS = "Claude (including Claude Code) and ChatGPT (including Codex)";
+
+// Why the server is closed and where to go instead. Shared by the landing and denied pages.
+function renderClosureExplanation() {
+  return `<p>${CLOSURE_REASON.map(escapeHtml).join(" ")}</p>
+      <p>To connect YNAB to your AI assistant, follow <a href="${escapeHtml(OFFICIAL_YNAB_MCP_GUIDE_URL)}">YNAB's setup guide for its official MCP</a>. It works with ${escapeHtml(OFFICIAL_MCP_CLIENTS)}. The server URL is <code>${escapeHtml(OFFICIAL_YNAB_MCP_URL)}</code>.</p>`;
+}
 const AFFILIATION_NOTICE = "We are not affiliated, associated, or in any way officially connected with YNAB or any of its subsidiaries or affiliates. The official YNAB website can be found at https://www.ynab.com. The names YNAB and You Need A Budget, as well as related names, tradenames, marks, trademarks, emblems, and images are registered trademarks of YNAB.";
 const UNSUPPORTED_NOTICE = "This app is not officially supported by YNAB in any way. Use it at your own risk.";
 
@@ -225,8 +236,8 @@ function renderHomePage(request: Request) {
     `<div class="card">
       <p><strong>${escapeHtml(APP_NAME)}</strong></p>
       <h1>This MCP server is private</h1>
-      <p>${escapeHtml(PRIVATE_NOTICE)} It is not open for new users, and other accounts get an access-denied error after signing in.</p>
-      <p>YNAB now runs its own official MCP server for Claude and ChatGPT at <code>${escapeHtml(OFFICIAL_YNAB_MCP_URL)}</code>. Use that one instead.</p>
+      ${renderClosureExplanation()}
+      <p>${escapeHtml(PRIVATE_NOTICE)} Other accounts get an access-denied error after signing in.</p>
       <p class="meta"><strong>Unsupported app notice:</strong> ${escapeHtml(UNSUPPORTED_NOTICE)}</p>
       <p class="meta"><strong>MCP endpoint for approved accounts:</strong> <code>${escapeHtml(mcpUrl)}</code></p>
       <div class="actions">
@@ -244,11 +255,11 @@ function renderAccessDeniedPage(ynabUserId: string) {
     `<div class="card">
       <p><strong>${escapeHtml(APP_NAME)}</strong></p>
       <h1>Access denied</h1>
-      <p>This MCP server is private, and your YNAB account is not on its access list. No connection was created.</p>
+      ${renderClosureExplanation()}
+      <p>Your YNAB account is not on this server's access list, so no connection was created.</p>
       <p>If you were invited, send this reference to Ivan:</p>
       <p><code>${escapeHtml(ynabUserId)}</code></p>
       <p class="meta">The reference is your YNAB user ID. It does not include any of your plan data.</p>
-      <p>YNAB runs its own official MCP server at <code>${escapeHtml(OFFICIAL_YNAB_MCP_URL)}</code>.</p>
       <div class="actions">
         <a class="link-button primary" href="${escapeHtml(OFFICIAL_YNAB_MCP_GUIDE_URL)}">Set up YNAB's official MCP</a>
         <a class="link-button secondary" href="/">Return home</a>

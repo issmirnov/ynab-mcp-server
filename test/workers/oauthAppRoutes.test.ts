@@ -29,6 +29,12 @@ describe("worker public routes", () => {
 
     expect(html).toContain("https://api.ynab.com/mcp");
     expect(html).toContain('href="https://support.ynab.com/en_us/mcp-S1wvNaXAMe"');
+    expect(html).toContain("YNAB has released an official MCP server.");
+    expect(html).toContain(
+      "YNAB has asked third-party MCP servers like this one to stop serving people who sign in through YNAB, so this server is now private."
+    );
+    expect(html).toContain("Claude (including Claude Code) and ChatGPT (including Codex)");
+    expect(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(html)).toBe(false);
     expect(html).not.toContain("Add to Claude");
     expect(html).not.toContain("claude.ai/customize/connectors");
     expect(html).not.toContain("Install Instructions");

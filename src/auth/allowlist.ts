@@ -43,7 +43,7 @@ export function logAccessDenied(stage: AccessDeniedStage, ynabUserId: string | u
 
 export function accessDeniedMessage(ynabUserId: string | undefined | null) {
   const reference = typeof ynabUserId === "string" && ynabUserId ? ynabUserId : "unknown";
-  return `This MCP server is private. To ask for access, send this reference to Ivan: ${reference}. For everyone else, YNAB runs an official MCP server at ${OFFICIAL_YNAB_MCP_URL}.`;
+  return `YNAB has released an official MCP server and has asked third-party MCP servers like this one to stop serving people who sign in through YNAB, so this server is now private. Set up YNAB's official MCP (${OFFICIAL_YNAB_MCP_URL}) with its guide: ${OFFICIAL_YNAB_MCP_GUIDE_URL}. If you were invited, send this reference to Ivan: ${reference}.`;
 }
 
 export function accessDeniedMcpResponse(ynabUserId: string | undefined | null) {
