@@ -65,7 +65,7 @@ async function setup(options: { userId: string; allowlist: string | undefined; f
     OAUTH_KV: kv,
     OAUTH_PROVIDER: oauthProvider,
     YNAB_OAUTH_CLIENT_ID: "client-id",
-    YNAB_OAUTH_CLIENT_SECRET: "client-secret",
+    YNAB_OAUTH_CLIENT_SECRET: "client-secret", // pragma: allowlist secret
     ...(options.allowlist === undefined ? {} : { ALLOWED_YNAB_USER_IDS: options.allowlist }),
   };
 
