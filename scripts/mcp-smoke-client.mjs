@@ -8,7 +8,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { UnauthorizedError } from "@modelcontextprotocol/sdk/client/auth.js";
 
-const DEFAULT_SERVER_URL = "https://ynab-mcp-server-staging.smirnov-labs.workers.dev/mcp";
+const DEFAULT_SERVER_URL = "http://localhost:8788/mcp";
 const CALLBACK_PORT = 8789;
 const CALLBACK_URL = `http://localhost:${CALLBACK_PORT}/callback`;
 const AUTH_STATE_PATH = resolve("data/mcp-smoke-auth.json");
