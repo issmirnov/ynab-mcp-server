@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: 2026-04-13
+Last updated: 2026-12-01
 
 ## Overview
 
@@ -29,6 +29,10 @@ We use YNAB user data only to:
 YNAB plan and budget data is not retained in logs and is not used for debugging. Operational logs are limited to non-sensitive service metadata (such as request timing and error codes) and do not contain your YNAB plan contents.
 
 We do not sell YNAB user data.
+
+## Access Control
+
+This service is private and only accepts approved YNAB accounts. To check whether you are approved, the service reads your YNAB user ID after you sign in. It does not read your plan data for this. If your account is not approved, the sign-in stores no new tokens, the service shows you your YNAB user ID so you can ask for access, and each denied request writes a log line with that ID but no tokens, email address or plan data.
 
 ## Data Storage
 

@@ -1,6 +1,7 @@
 import OAuthProvider from "@cloudflare/workers-oauth-provider";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { McpAgent } from "agents/mcp";
+import { withYnabAllowlist } from "./auth/allowlist.js";
 import type { AuthProps } from "./auth/types.js";
 import { registerYnabResources } from "./resources/registerResources.js";
 import { registerYnabTools } from "./mcp/registerTools.js";
@@ -24,7 +25,9 @@ export class YnabMCP extends McpAgent<Env, Record<string, never>, AuthProps> {
 
 export default new OAuthProvider({
   apiRoute: "/mcp",
-  apiHandler: YnabMCP.serve("/mcp"),
+  // Every /mcp request is checked against ALLOWED_YNAB_USER_IDS, so sessions
+  // connected before the allowlist existed are cut off as well.
+  apiHandler: withYnabAllowlist(YnabMCP.serve("/mcp")),
   defaultHandler: app,
   authorizeEndpoint: "/authorize",
   tokenEndpoint: "/token",
