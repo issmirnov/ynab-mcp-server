@@ -112,6 +112,12 @@ describe("auth/allowlist", () => {
       const body = (await response.json()) as { error: string; error_description: string };
       expect(body.error).toBe("access_denied");
       expect(body.error_description.includes(DENIED_ID)).toBe(true);
+      expect(body.error_description.includes("YNAB has released an official MCP server")).toBe(true);
+      expect(body.error_description.includes("https://support.ynab.com/en_us/mcp-S1wvNaXAMe")).toBe(true);
+      const reason = body.error_description.indexOf("stop serving people who sign in through YNAB");
+      const reference = body.error_description.indexOf("send this reference to Ivan");
+      expect(reason).toBeGreaterThan(-1);
+      expect(reference).toBeGreaterThan(reason);
       expect(warn).toHaveBeenCalledTimes(1);
       expect(JSON.parse(String(warn.mock.calls[0][0]))).toEqual({
         event: "ynab_access_denied",

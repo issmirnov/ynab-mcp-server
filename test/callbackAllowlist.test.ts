@@ -159,6 +159,34 @@ describe("/callback allowlist", () => {
     expect(JSON.parse(line).ynabUserId).toBe(hostileId);
   });
 
+  it("explains on the denied page why the server is private, then shows the reference", async () => {
+    const { env, request } = await setup({ userId: DENIED_ID, allowlist: ALLOWED_ID });
+
+    const response = await app.fetch(request, env);
+    const html = await response.text();
+
+    expect(response.status).toBe(403);
+    const released = html.indexOf("YNAB has released an official MCP server.");
+    const asked = html.indexOf(
+      "YNAB has asked third-party MCP servers like this one to stop serving people who sign in through YNAB, so this server is now private."
+    );
+    const reference = html.indexOf("send this reference to Ivan");
+    const code = html.indexOf(DENIED_ID);
+    expect(released).toBeGreaterThan(-1);
+    expect(asked).toBeGreaterThan(released);
+    expect(reference).toBeGreaterThan(asked);
+    expect(code).toBeGreaterThan(reference);
+
+    // The setup guide is the main next step; the server URL and supported clients are named.
+    expect(html.includes('<a href="https://support.ynab.com/en_us/mcp-S1wvNaXAMe">')).toBe(true);
+    expect(html.includes('class="link-button primary" href="https://support.ynab.com/en_us/mcp-S1wvNaXAMe"')).toBe(true);
+    expect(html.includes("<code>https://api.ynab.com/mcp</code>")).toBe(true);
+    expect(html.includes("Claude (including Claude Code) and ChatGPT (including Codex)")).toBe(true);
+
+    // No email addresses on the page.
+    expect(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(html)).toBe(false);
+  });
+
   it("denies everyone, including would-be allowed users, when the list is empty", async () => {
     const { storage, env, oauthProvider, request } = await setup({ userId: ALLOWED_ID, allowlist: "" });
 
