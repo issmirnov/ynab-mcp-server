@@ -1,5 +1,7 @@
 # Split Transactions Implementation Plan
 
+> **Note (2026-12-01):** The staging environment was removed. Steps below that use `--env staging`, `npm run deploy:staging` or the staging Worker no longer work. Verify changes with `npm run type-check`, `npm test` and `npx wrangler deploy --dry-run` instead, and do not deploy test changes to production.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Let the MCP server create split transactions, turn regular transactions into splits, change or merge existing splits, and show split lines (issue #26).
